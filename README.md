@@ -51,18 +51,20 @@ presets:                    # optional, added to the built-in ones
 builtin_presets: false      # hide the built-in presets
 ```
 
-It has three sections:
+At a glance it shows power, brightness and a row of **presets**; everything
+else is folded away behind one-line summaries, one open at a time:
 
-- **Colour**: quick swatches, plus hue, saturation and brightness sliders.
-- **Presets**: tap to apply colour, brightness and flicker in one go. The
-  built-in Natural, Ambient, Blue, Green and Purple are close to the app's
-  presets, not exact copies. **+ Save current** stores the candle's current look
-  under a name, in your Home Assistant user profile, so it follows you across devices.
-- **Flicker**: light animation and wick animation, with speed, scale, pause and
-  hue split under *Fine-tune*.
+- **Colour** (shows the current colour): quick swatches, hue and saturation.
+- **Flicker** (shows the current animation and wick): light animation, wick
+  animation, and speed, scale, pause and hue split.
 
-With several candles, tap a candle chip to control just that one, tap more to
-add them, or tap **All**. Sliders send when you let go.
+Presets apply colour, brightness and flicker in one tap. The built-in Natural,
+Ambient, Blue, Green and Purple are close to the app's presets, not exact
+copies. **+** saves the candle's current look under a name, in your Home
+Assistant user profile, so it follows you across devices; **Edit** removes saved ones.
+
+With several candles, tap the "All N candles" line under the title to pick
+which ones the controls change. Sliders send when you let go.
 
 State refreshes every 10 seconds over the LAN (the cloud is read at most every 30 seconds).
 

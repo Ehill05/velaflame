@@ -17,14 +17,14 @@
  *       speed: 60               # also scale, fermata, hue_split
  *   builtin_presets: false      # hide the built-in presets
  *
- * Three sections: Colour, Presets, Flicker. With several candles, tap the
- * candle chips to choose which ones the controls change (all are chosen to
- * start). Sliders send their value when you let go. Presets you save from
+ * At a glance: power, brightness and a row of presets. Colour and Flicker
+ * open from one-line summaries, one at a time. With several candles, tap
+ * the "All N candles" line to choose which ones the controls change. Sliders send their value when you let go. Presets you save from
  * the card are kept in your Home Assistant user profile, so they follow you
  * across devices.
  */
 
-const VERSION = "0.2.0";
+const VERSION = "0.2.1";
 const USER_DATA_KEY = "velaflame_presets";
 const SWATCHES = [
   ["Candle", 22, 85], ["Amber", 32, 95], ["Soft white", 35, 25], ["Red", 2, 95],
@@ -60,7 +60,6 @@ class VelaflameCard extends HTMLElement {
     }
     this._config = config || {};
     this._selected = null; // Set of entity ids, chosen on first render
-    this._more = false;
     this._busy = {};
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     this._built = false;
@@ -336,40 +335,50 @@ class VelaflameCard extends HTMLElement {
       })
       .join("");
 
+    const swName = hs ? (SWATCHES.find(([, h, sat]) => Math.abs(hs[0] - h) <= 2 && Math.abs(hs[1] - sat) <= 2) || [])[0] : null;
+    const colourSummary = hs
+      ? `<span class="pdot" style="--c:${this._dot(hs[0], hs[1])}"></span>${esc(swName || `Hue ${hs[0]}, ${hs[1]}%`)}`
+      : "Mixed";
+    const flickerSummary = [effect ?? "Mixed", wick ? `${wick} wick` : null].filter(Boolean).map(esc).join(" · ");
+    const sect = (key, label, summary, body) => `
+      <div class="acc ${this._open === key ? "open" : ""}">
+        <button class="acc-h" data-open="${key}" aria-expanded="${this._open === key}">
+          <span class="acc-l">${label}</span><span class="acc-s">${summary}</span><span class="chev"></span>
+        </button>
+        ${this._open === key ? `<div class="acc-b">${body}</div>` : ""}
+      </div>`;
+
     root.innerHTML = `${this._style()}
       <ha-card>
         <div class="head">
           ${this._flame(first, 26)}
-          <div class="ttl"><div class="name">${esc(title)}</div><div class="sub">${scope}</div></div>
+          <div class="ttl"><div class="name">${esc(title)}</div>
+            ${multi
+              ? `<button class="sub pick" data-open="candles" aria-expanded="${this._open === "candles"}">${scope}<span class="chev sm"></span></button>`
+              : `<div class="sub">${scope}</div>`}
+          </div>
           <button class="power ${anyOn ? "on" : ""}" data-power ${live.length ? "" : "disabled"}
             aria-label="${anyOn ? "Turn off" : "Turn on"}">${anyOn ? "On" : "Off"}</button>
         </div>
-        ${chips}
+        ${multi && this._open === "candles" ? chips : ""}
         <div class="body ${live.length ? "" : "dim"}">
-          <section>
-            <h3>Colour</h3>
-            <div class="sws">${swatches}</div>
-            ${this._slider("hue", "Hue", hs ? hs[0] : null, 0, 360, "hue")}
-            ${this._slider("sat", "Saturation", hs ? hs[1] : null, 0, 100, "sat")}
-            ${this._slider("bri", "Brightness", bri, 1, 100)}
-          </section>
-          <section>
-            <div class="sh"><h3>Presets</h3>
-              ${hasSaved ? `<button class="link" data-edit>${this._editing ? "Done" : "Edit"}</button>` : ""}
-            </div>
-            <div class="pres">${presetChips}
-              <button class="pre add" data-save>+ Save current</button>
-            </div>
-            <div class="name-row hide"><input type="text" maxlength="24" placeholder="Preset name" data-name>
-              <button class="link" data-name-ok>Save</button><button class="link" data-name-cancel>Cancel</button></div>
-          </section>
-          <section>
-            <h3>Flicker</h3>
-            ${effects.length ? `<div class="grp"><div class="lbl">Light animation</div>${this._seg("effect", effects, effect)}</div>` : ""}
-            ${wickOptions.length ? `<div class="grp"><div class="lbl">Wick</div>${this._seg("wick", wickOptions, wick)}</div>` : ""}
-            ${fine ? `<button class="link" data-more>${this._more ? "Hide fine-tuning" : "Fine-tune"}</button>
-              <div class="extra ${this._more ? "" : "hide"}">${fine}</div>` : ""}
-          </section>
+          ${this._slider("bri", "Brightness", bri, 1, 100)}
+          <div class="pres">${presetChips}
+            <button class="pre add" data-save aria-label="Save current as a preset">+</button>
+            ${hasSaved ? `<button class="pre add" data-edit>${this._editing ? "Done" : "Edit"}</button>` : ""}
+          </div>
+          <div class="name-row hide"><input type="text" maxlength="24" placeholder="Name this preset" data-name>
+            <button class="link" data-name-ok>Save</button><button class="link" data-name-cancel>Cancel</button></div>
+          <div class="accs">
+            ${sect("colour", "Colour", colourSummary, `
+              <div class="sws">${swatches}</div>
+              ${this._slider("hue", "Hue", hs ? hs[0] : null, 0, 360, "hue")}
+              ${this._slider("sat", "Saturation", hs ? hs[1] : null, 0, 100, "sat")}`)}
+            ${sect("flicker", "Flicker", flickerSummary, `
+              ${effects.length ? `<div class="grp"><div class="lbl">Light animation</div>${this._seg("effect", effects, effect)}</div>` : ""}
+              ${wickOptions.length ? `<div class="grp"><div class="lbl">Wick</div>${this._seg("wick", wickOptions, wick)}</div>` : ""}
+              ${fine}`)}
+          </div>
         </div>
       </ha-card>`;
 
@@ -403,8 +412,9 @@ class VelaflameCard extends HTMLElement {
     });
     on("[data-effect]", (b) => this._setLight(list, { effect: b.dataset.effect }));
     on("[data-wick]", (b) => this._setSibling(list, WICK_KEY, "select_option", { option: b.dataset.wick }));
-    on("[data-more]", () => {
-      this._more = !this._more;
+    on("[data-open]", (b) => {
+      // One section open at a time keeps the card short.
+      this._open = this._open === b.dataset.open ? null : b.dataset.open;
       this._render();
     });
 
@@ -505,15 +515,10 @@ class VelaflameCard extends HTMLElement {
       .sat input{--h:30;background:linear-gradient(90deg,hsl(var(--h) 0% 85%),hsl(var(--h) 100% 50%));}
       .hue input::-webkit-slider-thumb,.sat input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid rgba(0,0,0,.25);box-shadow:0 1px 3px rgba(0,0,0,.3);}
       .hue input::-moz-range-thumb,.sat input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid rgba(0,0,0,.25);}
-      section{display:flex;flex-direction:column;gap:12px;}
-      section+section{border-top:1px solid var(--divider-color,#e0e0e0);padding-top:12px;}
-      h3{margin:0;font-size:14px;font-weight:500;color:var(--primary-text-color);}
-      .sh{display:flex;align-items:center;justify-content:space-between;}
       .sws{display:grid;grid-template-columns:repeat(8,minmax(0,32px));gap:8px;justify-content:space-between;}
       .sw{width:100%;aspect-ratio:1;border-radius:50%;border:2px solid transparent;background:var(--c);cursor:pointer;padding:0;
         box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);}
       .sw.sel{border-color:var(--primary-text-color);}
-      .pres{display:flex;flex-wrap:wrap;gap:8px;}
       .pre{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--divider-color,#ddd);border-radius:999px;padding:4px 12px;
         background:none;color:var(--primary-text-color);font:inherit;font-size:13px;cursor:pointer;}
       .pre.sel{border-color:var(--vf-accent);background:color-mix(in srgb,var(--vf-accent) 12%,transparent);}
@@ -525,6 +530,20 @@ class VelaflameCard extends HTMLElement {
         background:var(--card-background-color,#fff);color:var(--primary-text-color);}
       .link{align-self:flex-start;border:0;background:none;color:var(--primary-color);font:inherit;font-size:13px;padding:4px 0;cursor:pointer;}
       .grp{display:flex;flex-direction:column;gap:8px;}
+      .pick{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:0;font:inherit;font-size:12px;cursor:pointer;max-width:100%;}
+      .pres{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;
+        mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);}
+      .pres::-webkit-scrollbar{display:none;}
+      .pre{flex:none;}
+      .accs{display:flex;flex-direction:column;border-top:1px solid var(--divider-color,#e0e0e0);}
+      .acc{border-bottom:1px solid var(--divider-color,#e0e0e0);}
+      .acc-h{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;padding:12px 0;font:inherit;cursor:pointer;color:var(--primary-text-color);text-align:left;}
+      .acc-l{font-size:14px;font-weight:500;width:72px;flex:none;}
+      .acc-s{flex:1;min-width:0;display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--secondary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .chev{flex:none;width:8px;height:8px;border-right:2px solid var(--secondary-text-color);border-bottom:2px solid var(--secondary-text-color);transform:rotate(45deg);margin:0 4px 4px;transition:transform .15s;}
+      .chev.sm{width:6px;height:6px;margin:0 4px 3px;}
+      [aria-expanded="true"] .chev,[aria-expanded="true"].pick .chev{transform:rotate(225deg);margin-bottom:-2px;}
+      .acc-b{display:flex;flex-direction:column;gap:12px;padding:0 0 16px;}
       .seg{display:flex;flex-wrap:wrap;gap:4px;}
       .seg button{border:1px solid var(--divider-color,#ddd);border-radius:8px;padding:4px 12px;background:none;color:var(--primary-text-color);font:inherit;font-size:13px;cursor:pointer;}
       .seg button.sel{background:var(--vf-accent);border-color:var(--vf-accent);color:#fff;}

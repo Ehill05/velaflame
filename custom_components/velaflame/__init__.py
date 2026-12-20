@@ -14,7 +14,7 @@ from .const import DOMAIN
 from .coordinator import VelaflameCoordinator
 
 CARD_URL = "/velaflame_static/velaflame-card.js"
-CARD_VERSION = "0.2.0"
+CARD_VERSION = "0.2.1"
 
 PLATFORMS = [Platform.LIGHT, Platform.SELECT, Platform.NUMBER, Platform.SENSOR]
 
