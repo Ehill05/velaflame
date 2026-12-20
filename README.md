@@ -29,6 +29,41 @@ Manual install: copy `custom_components/velaflame` into your HA `config/custom_c
 | Animation speed, Animation scale, Pause factor, Hue split (numbers) | The app's animation sliders |
 | Connection (diagnostic) | `Local`, `Cloud` or `Offline`: how HA reached the candle on the last update |
 
+## Dashboard card
+
+The integration ships a **Velaflame card** and loads it on every dashboard for
+you (no separate install). Add it from the card picker, or in YAML:
+
+```yaml
+type: custom:velaflame-card
+title: Living room          # optional
+entities:                   # optional; default is every Velaflame candle
+  - light.vf1
+  - light.candle_1
+presets:                    # optional, added to the built-in ones
+  - name: Fireside
+    hue: 18
+    saturation: 90
+    brightness: 70          # percent
+    effect: Flicker         # light animation
+    wick: Lively
+    speed: 60               # also scale, fermata, hue_split
+builtin_presets: false      # hide the built-in presets
+```
+
+It has three sections:
+
+- **Colour**: quick swatches, plus hue, saturation and brightness sliders.
+- **Presets**: tap to apply colour, brightness and flicker in one go. The
+  built-in Natural, Ambient, Blue, Green and Purple are close to the app's
+  presets, not exact copies. **+ Save current** stores the candle's current look
+  under a name, in your Home Assistant user profile, so it follows you across devices.
+- **Flicker**: light animation and wick animation, with speed, scale, pause and
+  hue split under *Fine-tune*.
+
+With several candles, tap a candle chip to control just that one, tap more to
+add them, or tap **All**. Sliders send when you let go.
+
 State refreshes every 10 seconds over the LAN (the cloud is read at most every 30 seconds).
 
 ## How it works

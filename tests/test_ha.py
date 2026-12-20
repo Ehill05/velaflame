@@ -46,10 +46,12 @@ def cloud_nodes(power=True):
 
 
 @pytest.fixture(autouse=True)
-def no_real_zeroconf():
-    """Skip HA's real mDNS stack in tests; discovery itself is patched out."""
-    with patch("homeassistant.components.zeroconf.async_setup", AsyncMock(return_value=True)):
-        yield
+def card_js():
+    """Skip HA's real mDNS and frontend in tests; yields the card-URL mock."""
+    with patch("homeassistant.components.zeroconf.async_setup", AsyncMock(return_value=True)), \
+         patch("homeassistant.components.frontend.async_setup", AsyncMock(return_value=True)), \
+         patch("custom_components.velaflame.add_extra_js_url") as js:
+        yield js
 
 
 @pytest.fixture
@@ -103,7 +105,7 @@ def _entry(hass, options=None):
     return entry
 
 
-async def test_local_control(hass: HomeAssistant, cloud, candle) -> None:
+async def test_local_control(hass: HomeAssistant, cloud, candle, card_js) -> None:
     fake, server = candle
     entry = _entry(hass, {"hosts": {NODE: f"127.0.0.1:{server.port}"}})
     assert await hass.config_entries.async_setup(entry.entry_id)
@@ -132,6 +134,10 @@ async def test_local_control(hass: HomeAssistant, cloud, candle) -> None:
     assert fake.params["Velaflame"]["Wick Animation Mode"] == "Lively"
     assert fake.params["Velaflame"]["Speed"] == 90
     cloud["set"].assert_not_called()  # all writes went over the LAN
+
+    # The dashboard card is served and loaded on every dashboard.
+    card_js.assert_called_once()
+    assert "/velaflame_static/velaflame-card.js" in card_js.call_args[0][1]
 
     assert await hass.config_entries.async_unload(entry.entry_id)
 
