@@ -1,0 +1,14 @@
+{
+  "domain": "velaflame",
+  "name": "Velaflame",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": ["zeroconf"],
+  "documentation": "https://github.com/Ehill05/velaflame",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/Ehill05/velaflame/issues",
+  "loggers": ["custom_components.velaflame"],
+  "requirements": [],
+  "version": "0.1.0"
+}

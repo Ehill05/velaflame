@@ -1,0 +1,299 @@
+{
+ "attributes": [
+  {
+   "name": "cmd-resp",
+   "value": "1"
+  }
+ ],
+ "config_version": "2020-03-20",
+ "devices": [
+  {
+   "name": "Velaflame",
+   "params": [
+    {
+     "data_type": "string",
+     "name": "Name",
+     "properties": [
+      "read",
+      "write"
+     ],
+     "type": "esp.param.name"
+    },
+    {
+     "data_type": "bool",
+     "name": "Power",
+     "properties": [
+      "read",
+      "write"
+     ],
+     "type": "esp.param.power",
+     "ui_type": "esp.ui.toggle"
+    },
+    {
+     "data_type": "string",
+     "name": "Wick Animation Mode",
+     "properties": [
+      "read",
+      "write"
+     ],
+     "type": "esp.param.mode",
+     "ui_type": "esp.ui.dropdown",
+     "valid_strs": [
+      "Off",
+      "Calm",
+      "Natural",
+      "Lively"
+     ]
+    },
+    {
+     "data_type": "string",
+     "name": "Light Animation Mode",
+     "properties": [
+      "read",
+      "write"
+     ],
+     "type": "esp.param.mode",
+     "ui_type": "esp.ui.dropdown",
+     "valid_strs": [
+      "None",
+      "Flicker",
+      "Flicker Color Wheel",
+      "Color Wheel",
+      "Random Color",
+      "Circling",
+      "Breathing"
+     ]
+    },
+    {
+     "bounds": {
+      "max": 360,
+      "min": 0,
+      "step": 1
+     },
+     "data_type": "int",
+     "name": "Hue",
+     "properties": [
+      "read",
+      "write"
+     ],
+     "type": "esp.param.hue",
+     "ui_type": "esp.ui.hue-slider"
+    },
+    {
+     "bounds": {
+      "max": 100,
+      "min": 0,
+      "step": 1
+     },
+     "data_type": "int",
+     "name": "Saturation",
+     "properties": [
+      "read",
+      "write"
+     ],
+     "type": "esp.param.saturation",
+     "ui_type": "esp.ui.slider"
+    },
+    {
+     "bounds": {
+      "max": 100,
+      "min": 0,
+      "step": 1
+     },
+     "data_type": "int",
+     "name": "Intensity",
+     "properties": [
+      "read",
+      "write"
+     ],
+     "type": "esp.param.intensity",
+     "ui_type": "esp.ui.slider"
+    },
+    {
+     "bounds": {
+      "max": 120,
+      "min": 0,
+      "step": 1
+     },
+     "data_type": "int",
+     "name": "Hue Split",
+     "properties": [
+      "read",
+      "write"
+     ],
+     "type": "custom.param.hue_split",
+     "ui_type": "esp.ui.slider"
+    },
+    {
+     "bounds": {
+      "max": 100,
+      "min": 5,
+      "step": 1
+     },
+     "data_type": "int",
+     "name": "Speed",
+     "properties": [
+      "read",
+      "write"
+     ],
+     "type": "esp.param.speed",
+     "ui_type": "esp.ui.slider"
+    },
+    {
+     "bounds": {
+      "max": 100,
+      "min": 0,
+      "step": 1
+     },
+     "data_type": "int",
+     "name": "Scale",
+     "properties": [
+      "read",
+      "write"
+     ],
+     "type": "custom.param.scale",
+     "ui_type": "esp.ui.slider"
+    },
+    {
+     "bounds": {
+      "max": 100,
+      "min": 0,
+      "step": 1
+     },
+     "data_type": "int",
+     "name": "Fermata",
+     "properties": [
+      "read",
+      "write"
+     ],
+     "type": "custom.param.fermata",
+     "ui_type": "esp.ui.slider"
+    },
+    {
+     "data_type": "array",
+     "name": "Data",
+     "properties": [
+      "write"
+     ],
+     "type": "custom.param.data"
+    }
+   ],
+   "primary": "Power",
+   "type": "esp.device.lightbulb"
+  }
+ ],
+ "info": {
+  "fw_version": "2.0.1",
+  "model": "velaflame-bulb",
+  "name": "Velaflame Device",
+  "platform": "esp32c3",
+  "project_name": "velaflame-bulb",
+  "type": "Lightbulb"
+ },
+ "node_id": "TESTNODE0000000000000",
+ "services": [
+  {
+   "name": "Time",
+   "params": [
+    {
+     "data_type": "string",
+     "name": "TZ",
+     "properties": [
+      "read",
+      "write"
+     ],
+     "type": "esp.param.tz"
+    },
+    {
+     "data_type": "string",
+     "name": "TZ-POSIX",
+     "properties": [
+      "read",
+      "write"
+     ],
+     "type": "esp.param.tz_posix"
+    }
+   ],
+   "type": "esp.service.time"
+  },
+  {
+   "name": "Schedule",
+   "params": [
+    {
+     "bounds": {
+      "max": 10
+     },
+     "data_type": "array",
+     "name": "Schedules",
+     "properties": [
+      "read",
+      "write"
+     ],
+     "type": "esp.param.schedules"
+    }
+   ],
+   "type": "esp.service.schedule"
+  },
+  {
+   "attributes": [
+    {
+     "name": "deactivation_support",
+     "value": "no"
+    }
+   ],
+   "name": "Scenes",
+   "params": [
+    {
+     "bounds": {
+      "max": 10
+     },
+     "data_type": "array",
+     "name": "Scenes",
+     "properties": [
+      "read",
+      "write"
+     ],
+     "type": "esp.param.scenes"
+    }
+   ],
+   "type": "esp.service.scenes"
+  },
+  {
+   "name": "System",
+   "params": [
+    {
+     "data_type": "bool",
+     "name": "Wi-Fi-Reset",
+     "properties": [
+      "read",
+      "write"
+     ],
+     "type": "esp.param.wifi-reset"
+    }
+   ],
+   "type": "esp.service.system"
+  },
+  {
+   "name": "Local Control",
+   "params": [
+    {
+     "data_type": "string",
+     "name": "POP",
+     "properties": [
+      "read"
+     ],
+     "type": "esp.param.local_control_pop"
+    },
+    {
+     "data_type": "int",
+     "name": "Type",
+     "properties": [
+      "read"
+     ],
+     "type": "esp.param.local_control_type"
+    }
+   ],
+   "type": "esp.service.local_control"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sign in to Velaflame",
+        "description": "Use the email and password from the Velaflame app. Home Assistant reads your candles from the Velaflame cloud once, then talks to them on your network whenever it can.",
+        "data": {"email": "Email", "password": "Password"}
+      },
+      "reauth_confirm": {
+        "title": "Sign in to Velaflame again",
+        "data": {"password": "Password"}
+      }
+    },
+    "error": {
+      "invalid_auth": "That email and password didn't work. Use the same ones as the Velaflame app.",
+      "cannot_connect": "Couldn't reach the Velaflame cloud. Try again in a minute.",
+      "no_candles": "Signed in, but this account has no Velaflame candles yet. Add them in the app first.",
+      "unknown": "Something went wrong."
+    },
+    "abort": {
+      "already_configured": "This Velaflame account is already set up.",
+      "reauth_successful": "Signed in again."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Velaflame options",
+        "description": "Candles are found on your network automatically. If one shows Connection: cloud while it's on your Wi-Fi, type its IP address here (add :port if it isn't 8080).",
+        "data": {"local_only": "Never use the cloud (candles off your network show as unavailable)"}
+      }
+    }
+  },
+  "entity": {
+    "select": {"wick_animation": {"name": "Wick animation"}},
+    "number": {
+      "speed": {"name": "Animation speed"},
+      "scale": {"name": "Animation scale"},
+      "fermata": {"name": "Pause factor"},
+      "hue_split": {"name": "Hue split"}
+    },
+    "sensor": {
+      "connection": {
+        "name": "Connection",
+        "state": {"local": "Local", "cloud": "Cloud", "none": "Offline"}
+      }
+    }
+  }
+}
