@@ -1,23 +1,32 @@
 name: Validate
+# HACS validation is left out while the repo is private: HACS can't install
+# private repos, and its checks (license, topics, brand icon) are about
+# publishing. Add the hacs/action job back when the repo goes public.
 on:
   push:
   pull_request:
-  schedule:
-    - cron: "0 6 * * *"
   workflow_dispatch:
 
 jobs:
-  hacs:
-    name: HACS
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: hacs/action@main
-        with:
-          category: integration
   hassfest:
     name: hassfest
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: home-assistant/actions/hassfest@master
+  tests:
+    name: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: |
+          pip install pytest-homeassistant-custom-component
+          pip install --no-deps esp-rainmaker-cli
+          pip install protobuf
+      - name: Home Assistant tests
+        run: PYTHONPATH=.:tests python -m pytest -o asyncio_mode=auto tests/test_ha.py
+      - name: Local control protocol tests
+        run: PYTHONPATH=tests python -m pytest -o asyncio_mode=auto -p no:homeassistant -p no:socket tests/test_local_ctrl.py
